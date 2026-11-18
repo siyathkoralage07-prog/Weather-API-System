@@ -6,7 +6,7 @@ document.getElementById("txtCity").addEventListener("keydown", function (event) 
 
 function getWeather() {
     let cityName = document.getElementById("txtCity").value;
-    let apiKey = "beda582711a044f9946105611261210"; // Replace with your WeatherAPI.com key
+    let apiKey = "beda582711a044f9946105611261210"; 
 
     if (cityName === "") {
         alert("Please enter a city name!");
