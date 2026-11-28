@@ -1,42 +1,204 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weather App</title>
+    <title>SkyCast — Calm Atmosphere &amp; Forecast</title>
+
+    <!-- bootstrap and icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- calm fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- my custom css -->
     <link rel="stylesheet" href="css/style.css">
 </head>
+<body class="sky-night">
 
-<body>
+    <!-- full screen animated sky and ground background -->
+    <div class="zen-backdrop" aria-hidden="true">
+        <div class="lightning-flash"></div>
+        <div class="celestial-halo"></div>
+        <div class="celestial-orb"></div>
+        <div class="lightning-bolt"></div>
 
-    <main>
-        <section class="py-5 text-center container">
-            <div class="row py-lg-5">
-                <div class="col-lg-6 col-md-8 mx-auto">
-                    <h1 class="fw-light title p-2 rounded">Weather Search</h1>
-                    <p class="lead text-body-secondary">Enter a city name to see current weather details.</p>
-                    
-                    <!-- Search section -->
-                    <div class="input-group mb-3">
-                        <input type="text" id="txtCity" class="form-control" placeholder="Enter city name (e.g., Colombo, London)">
-                        <button class="btn btn-primary" type="button" onclick="getWeather()">Search</button>
-                    </div>
+        <!-- night stars -->
+        <div class="stars-layer">
+            <span class="star s1"></span>
+            <span class="star s2"></span>
+            <span class="star s3"></span>
+            <span class="star s4"></span>
+            <span class="star s5"></span>
+            <span class="star s6"></span>
+        </div>
+
+        <!-- moving clouds -->
+        <div class="clouds-layer">
+            <div class="zen-cloud c1"></div>
+            <div class="zen-cloud c2"></div>
+            <div class="zen-cloud c3"></div>
+        </div>
+
+        <!-- wind streaks -->
+        <div class="wind-layer">
+            <span class="gust g1"></span>
+            <span class="gust g2"></span>
+            <span class="gust g3"></span>
+            <span class="gust g4"></span>
+        </div>
+
+        <!-- rain drops -->
+        <div class="rain-layer">
+            <span class="drop d1"></span>
+            <span class="drop d2"></span>
+            <span class="drop d3"></span>
+            <span class="drop d4"></span>
+            <span class="drop d5"></span>
+            <span class="drop d6"></span>
+            <span class="drop d7"></span>
+            <span class="drop d8"></span>
+            <span class="drop d9"></span>
+            <span class="drop d10"></span>
+            <span class="drop d11"></span>
+            <span class="drop d12"></span>
+            <span class="drop d13"></span>
+            <span class="drop d14"></span>
+            <span class="drop d15"></span>
+            <span class="drop d16"></span>
+            <span class="drop d17"></span>
+            <span class="drop d18"></span>
+            <span class="drop d19"></span>
+            <span class="drop d20"></span>
+        </div>
+
+        <!-- ground landscape silhouettes -->
+        <div class="ground-scene">
+            <div class="distant-mountains"></div>
+            <div class="hill-back"></div>
+            <div class="hill-front"></div>
+
+            <!-- tree -->
+            <div class="landscape-tree">
+                <span class="tree-canopy-top"></span>
+                <span class="tree-canopy-left"></span>
+                <span class="tree-canopy-right"></span>
+                <span class="tree-trunk"></span>
+            </div>
+
+            <!-- cottage with glowing windows -->
+            <div class="landscape-cottage">
+                <span class="cottage-roof"></span>
+                <span class="cottage-body">
+                    <span class="cottage-win"></span>
+                    <span class="cottage-win"></span>
+                    <span class="cottage-win"></span>
+                </span>
+            </div>
+
+            <!-- spinning windmill -->
+            <div class="landscape-windmill">
+                <span class="mill-cap"></span>
+                <span class="mill-tower"></span>
+                <span class="mill-hub"></span>
+                <div class="windmill-rotor">
+                    <span class="blade-v"></span>
+                    <span class="blade-h"></span>
                 </div>
             </div>
-        </section>
 
-       <!-- weather app display section -->
-        <div class="album py-5 bg-body-tertiary">
-            <div class="container">
-                <div id="weatherContainer" class="row justify-content-center">
-                    
+            <!-- clothesline swaying in wind -->
+            <div class="clothesline-rig">
+                <span class="pole-left"></span>
+                <span class="pole-right"></span>
+                <span class="rope-line"></span>
+                <span class="cloth-piece cloth-1"></span>
+                <span class="cloth-piece cloth-2"></span>
+                <span class="cloth-piece cloth-3"></span>
+            </div>
+
+            <!-- person and sheep -->
+            <div class="landscape-person">
+                <span class="person-head"></span>
+                <span class="person-torso"></span>
+            </div>
+
+            <div class="landscape-sheep">
+                <span class="sheep-body"></span>
+                <span class="sheep-head"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- top navbar with scene preview buttons and unit toggle -->
+    <header class="zen-header py-3">
+        <div class="container-fluid px-3 px-lg-5 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="zen-logo"><i class="bi bi-cloud-haze2"></i></span>
+                <div>
+                    <span class="serif-brand fs-4 text-white d-block lh-1">SkyCast</span>
+                    <small class="text-zen-soft subtle-tracking">AMBIENT WEATHER</small>
                 </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <!-- quick weather mood buttons -->
+                <div class="scene-switcher d-flex align-items-center gap-1 flex-wrap" aria-label="Preview weather scenes">
+                    <button type="button" class="scene-btn" data-scene="sky-sunny">Sun</button>
+                    <button type="button" class="scene-btn" data-scene="sky-night">Night</button>
+                    <button type="button" class="scene-btn" data-scene="sky-cloudy">Cloud</button>
+                    <button type="button" class="scene-btn" data-scene="sky-windy">Windy</button>
+                    <button type="button" class="scene-btn" data-scene="sky-rain-light">Drizzle</button>
+                    <button type="button" class="scene-btn" data-scene="sky-rain-heavy">Storm</button>
+                </div>
+
+                <!-- gps location button -->
+                <button type="button" class="btn btn-sm btn-zen-ghost" id="btnUseLocation" aria-label="Use current location">
+                    <i class="bi bi-geo-alt"></i>
+                </button>
+
+                <!-- celsius / fahrenheit switch -->
+                <div class="unit-toggle" role="group" aria-label="Temperature unit">
+                    <button type="button" class="unit-btn active" id="btnUnitC">&deg;C</button>
+                    <button type="button" class="unit-btn" id="btnUnitF">&deg;F</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- main split layout: open sky left, drawer right -->
+    <main class="container-fluid px-3 px-lg-5 py-3 zen-content">
+        <div class="row g-4 align-items-start">
+            <!-- js puts the giant temp and hourly pills here -->
+            <div class="col-lg-7" id="heroStageContainer"></div>
+
+            <!-- right side control card -->
+            <div class="col-lg-5">
+                <aside class="zen-drawer p-3 p-md-4">
+                    <!-- search input + autocomplete dropdown -->
+                    <div class="position-relative mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text zen-input-icon"><i class="bi bi-search"></i></span>
+                            <input type="text" id="txtCity" class="form-control zen-input" autocomplete="off" placeholder="Search city...">
+                            <button class="btn btn-zen-primary px-3" type="button" id="btnSearch">Go</button>
+                        </div>
+                        <div id="searchSuggestions" class="suggestions-dropdown d-none"></div>
+                    </div>
+
+                    <!-- pinned city chips -->
+                    <div class="d-flex flex-wrap align-items-center gap-1 mb-4" id="savedCitiesBar"></div>
+
+                    <!-- js puts stats, notes, and 3-day forecast here -->
+                    <div id="drawerDetailsContainer"></div>
+                </aside>
             </div>
         </div>
     </main>
 
+    <!-- bootstrap js + my app logic -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/app.js"></script>
 </body>

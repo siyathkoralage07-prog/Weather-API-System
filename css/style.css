@@ -1,8 +1,845 @@
+/* base font and slow sky color fade */
 body {
-    background-color: rgb(187, 218, 218);
+    font-family: "Outfit", sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    color: #182b31;
+    transition: background 1.4s ease;
+    overflow-x: hidden;
 }
 
-.title {
-    color: rgb(255, 255, 255);
-    background-color: lightgreen;
+/* sky color palettes for each weather condition */
+body.sky-night {
+    background: linear-gradient(180deg, #132634 0%, #204656 54%, #316976 100%);
+}
+
+body.sky-sunny {
+    background: linear-gradient(180deg, #e59838 0%, #f5be58 52%, #fae09e 100%);
+}
+
+body.sky-cloudy {
+    background: linear-gradient(180deg, #5c6e7e 0%, #8699a8 54%, #bcc8d2 100%);
+}
+
+body.sky-windy {
+    background: linear-gradient(180deg, #2d5e64 0%, #4d8a8e 54%, #87b8b6 100%);
+}
+
+body.sky-rain-light {
+    background: linear-gradient(180deg, #2a4654 0%, #426675 54%, #658896 100%);
+}
+
+body.sky-rain-heavy {
+    background: linear-gradient(180deg, #0d111a 0%, #192030 54%, #283347 100%);
+}
+
+/* brand title font */
+.serif-brand {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.subtle-tracking {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+}
+
+.text-zen-soft {
+    color: rgba(255, 255, 255, 0.84);
+}
+
+/* fixed background canvas behind everything */
+.zen-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* storm screen flash and lightning bolt */
+.lightning-flash {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(224, 242, 254, 0);
+    pointer-events: none;
+}
+
+body.sky-rain-heavy .lightning-flash {
+    animation: skyFlash 6.5s infinite;
+}
+
+@keyframes skyFlash {
+    0%, 72%, 76%, 80%, 100% { background-color: rgba(224, 242, 254, 0); }
+    73% { background-color: rgba(224, 242, 254, 0.34); }
+    77% { background-color: rgba(224, 242, 254, 0.22); }
+}
+
+.lightning-bolt {
+    position: absolute;
+    top: 3%;
+    left: 28%;
+    width: 140px;
+    height: 260px;
+    background-color: #f0f9ff;
+    clip-path: polygon(58% 0%, 28% 46%, 54% 46%, 22% 100%, 76% 52%, 48% 52%, 72% 0%);
+    opacity: 0;
+}
+
+body.sky-rain-heavy .lightning-bolt {
+    animation: boltStrike 6.5s infinite;
+}
+
+@keyframes boltStrike {
+    0%, 72%, 75%, 78%, 100% { opacity: 0; }
+    73%, 77% { opacity: 0.95; }
+}
+
+/* glowing sun / moon orb */
+.celestial-halo {
+    position: absolute;
+    top: 10%;
+    left: 34%;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 55%, transparent 74%);
+    animation: breatheHalo 8s ease-in-out infinite;
+    transition: opacity 1s ease;
+}
+
+.celestial-orb {
+    position: absolute;
+    top: calc(10% + 92px);
+    left: calc(34% + 92px);
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    box-shadow: 0 0 36px rgba(255, 255, 255, 0.7);
+    transition: opacity 1s ease;
+}
+
+body.sky-sunny .celestial-orb {
+    background-color: #fffbeb;
+    box-shadow: 0 0 50px rgba(254, 240, 138, 0.95);
+}
+
+body.sky-rain-heavy .celestial-orb,
+body.sky-rain-heavy .celestial-halo,
+body.sky-cloudy .celestial-orb {
+    opacity: 0.14;
+}
+
+@keyframes breatheHalo {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+}
+
+/* twinkling night stars */
+.stars-layer {
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+
+body.sky-night .stars-layer {
+    opacity: 1;
+}
+
+.star {
+    position: absolute;
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    animation: slowTwinkle 4.5s ease-in-out infinite;
+}
+
+.s1 { top: 14%; left: 12%; animation-delay: 0s; }
+.s2 { top: 22%; left: 26%; animation-delay: 1.1s; }
+.s3 { top: 12%; left: 48%; animation-delay: 2.2s; }
+.s4 { top: 27%; left: 56%; animation-delay: 0.6s; }
+.s5 { top: 18%; left: 19%; animation-delay: 1.8s; }
+.s6 { top: 31%; left: 41%; animation-delay: 2.9s; }
+
+@keyframes slowTwinkle {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 0.95; }
+}
+
+/* drifting clouds */
+.zen-cloud {
+    position: absolute;
+    height: 22px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.16);
+    animation: driftZenCloud 55s linear infinite;
+}
+
+.c1 { top: 17%; left: -200px; width: 180px; animation-duration: 58s; }
+.c2 { top: 28%; left: -260px; width: 230px; animation-duration: 72s; animation-delay: 10s; }
+.c3 { top: 22%; left: -150px; width: 140px; animation-duration: 46s; animation-delay: 22s; }
+
+body.sky-cloudy .zen-cloud {
+    background-color: rgba(255, 255, 255, 0.36);
+}
+
+body.sky-windy .zen-cloud {
+    animation-duration: 18s;
+}
+
+body.sky-rain-heavy .zen-cloud {
+    background-color: rgba(15, 23, 42, 0.55);
+    animation-duration: 24s;
+}
+
+@keyframes driftZenCloud {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(100vw + 340px)); }
+}
+
+/* horizontal wind lines */
+.wind-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+body.sky-windy .wind-layer {
+    opacity: 1;
+}
+
+.gust {
+    position: absolute;
+    left: -180px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    animation: blowGust 3.2s linear infinite;
+}
+
+.g1 { top: 26%; width: 160px; animation-delay: 0s; }
+.g2 { top: 42%; width: 220px; animation-delay: 0.9s; }
+.g3 { top: 58%; width: 140px; animation-delay: 1.7s; }
+.g4 { top: 34%; width: 190px; animation-delay: 2.3s; }
+
+@keyframes blowGust {
+    0% { transform: translateX(0); opacity: 0; }
+    30% { opacity: 0.9; }
+    100% { transform: translateX(calc(100vw + 260px)); opacity: 0; }
+}
+
+/* drizzle and heavy storm rain */
+.rain-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+body.sky-rain-light .rain-layer,
+body.sky-rain-heavy .rain-layer {
+    opacity: 1;
+}
+
+.drop {
+    position: absolute;
+    top: -45px;
+    width: 1.8px;
+    height: 20px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.55));
+    animation: fallDrizzle 1.6s linear infinite;
+}
+
+body.sky-rain-heavy .drop {
+    width: 2.5px;
+    height: 42px;
+    background: linear-gradient(180deg, transparent, rgba(224, 242, 254, 0.9));
+    animation: fallStorm 0.52s linear infinite;
+}
+
+.d1 { left: 4%; animation-delay: 0.1s; }
+.d2 { left: 9%; animation-delay: 0.5s; }
+.d3 { left: 14%; animation-delay: 0.2s; }
+.d4 { left: 19%; animation-delay: 0.8s; }
+.d5 { left: 24%; animation-delay: 0.3s; }
+.d6 { left: 29%; animation-delay: 0.6s; }
+.d7 { left: 34%; animation-delay: 0.15s; }
+.d8 { left: 39%; animation-delay: 0.7s; }
+.d9 { left: 44%; animation-delay: 0.4s; }
+.d10 { left: 49%; animation-delay: 0.9s; }
+.d11 { left: 54%; animation-delay: 0.25s; }
+.d12 { left: 59%; animation-delay: 0.65s; }
+.d13 { left: 64%; animation-delay: 0.35s; }
+.d14 { left: 69%; animation-delay: 0.85s; }
+.d15 { left: 74%; animation-delay: 0.12s; }
+.d16 { left: 79%; animation-delay: 0.55s; }
+.d17 { left: 84%; animation-delay: 0.28s; }
+.d18 { left: 89%; animation-delay: 0.75s; }
+.d19 { left: 93%; animation-delay: 0.45s; }
+.d20 { left: 97%; animation-delay: 0.95s; }
+
+@keyframes fallDrizzle {
+    0% { transform: translate(0, -40px) rotate(9deg); opacity: 0; }
+    20% { opacity: 0.75; }
+    100% { transform: translate(-30px, 105vh) rotate(9deg); opacity: 0.15; }
+}
+
+@keyframes fallStorm {
+    0% { transform: translate(0, -50px) rotate(18deg); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translate(-110px, 105vh) rotate(18deg); opacity: 0.45; }
+}
+
+/* ground mountains, hills, and silhouettes */
+.ground-scene {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 280px;
+}
+
+.distant-mountains {
+    position: absolute;
+    bottom: 65px;
+    left: 0;
+    width: 100%;
+    height: 170px;
+    background-color: rgba(255, 255, 255, 0.1);
+    clip-path: polygon(0% 100%, 0% 72%, 14% 24%, 28% 68%, 43% 15%, 59% 74%, 74% 28%, 89% 65%, 100% 25%, 100% 100%);
+}
+
+body.sky-sunny .distant-mountains {
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+.hill-back {
+    position: absolute;
+    bottom: 0;
+    left: -5%;
+    width: 72%;
+    height: 145px;
+    border-radius: 50% 50% 0 0;
+    background-color: rgba(16, 38, 45, 0.44);
+}
+
+.hill-front {
+    position: absolute;
+    bottom: 0;
+    right: -8%;
+    width: 78%;
+    height: 120px;
+    border-radius: 55% 45% 0 0;
+    background-color: rgba(12, 28, 34, 0.78);
+}
+
+body.sky-sunny .hill-back {
+    background-color: rgba(180, 83, 9, 0.32);
+}
+
+body.sky-sunny .hill-front {
+    background-color: rgba(120, 53, 15, 0.62);
+}
+
+/* tree */
+.landscape-tree {
+    position: absolute;
+    bottom: 108px;
+    left: 11%;
+    width: 54px;
+    height: 76px;
+    transform-origin: bottom center;
+    animation: gentleTree 7s ease-in-out infinite;
+}
+
+body.sky-windy .landscape-tree,
+body.sky-rain-heavy .landscape-tree {
+    animation-duration: 2.2s;
+}
+
+@keyframes gentleTree {
+    0%, 100% { transform: rotate(-1deg); }
+    50% { transform: rotate(2deg); }
+}
+
+.tree-trunk {
+    position: absolute;
+    bottom: 0;
+    left: 23px;
+    width: 8px;
+    height: 36px;
+    background-color: #0e2026;
+}
+
+.tree-canopy-top,
+.tree-canopy-left,
+.tree-canopy-right {
+    position: absolute;
+    border-radius: 50%;
+    background-color: #0e2026;
+}
+
+.tree-canopy-top { top: 4px; left: 9px; width: 36px; height: 36px; }
+.tree-canopy-left { top: 18px; left: 0; width: 28px; height: 28px; }
+.tree-canopy-right { top: 18px; right: 0; width: 28px; height: 28px; }
+
+/* cottage */
+.landscape-cottage {
+    position: absolute;
+    bottom: 114px;
+    left: 16.5%;
+    width: 52px;
+    height: 38px;
+}
+
+.cottage-roof {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 52px;
+    height: 15px;
+    background-color: #0e2026;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.cottage-body {
+    position: absolute;
+    bottom: 0;
+    left: 4px;
+    width: 44px;
+    height: 24px;
+    background-color: #0e2026;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+}
+
+.cottage-win {
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background-color: #fde047;
+}
+
+/* windmill */
+.landscape-windmill {
+    position: absolute;
+    bottom: 112px;
+    left: 22%;
+    width: 36px;
+    height: 72px;
+}
+
+.mill-cap {
+    position: absolute;
+    top: 8px;
+    left: 9px;
+    width: 18px;
+    height: 12px;
+    background-color: #0e2026;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.mill-tower {
+    position: absolute;
+    bottom: 0;
+    left: 6px;
+    width: 24px;
+    height: 52px;
+    background-color: #0e2026;
+    clip-path: polygon(25% 0%, 75% 0%, 100% 100%, 0% 100%);
+}
+
+.mill-hub {
+    position: absolute;
+    top: 22px;
+    left: 15px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #fde047;
+    z-index: 2;
+}
+
+.windmill-rotor {
+    position: absolute;
+    top: -15px;
+    left: -22px;
+    width: 80px;
+    height: 80px;
+    animation: spinBlades 18s linear infinite;
+}
+
+body.sky-windy .windmill-rotor {
+    animation-duration: 3.5s;
+}
+
+body.sky-rain-heavy .windmill-rotor {
+    animation-duration: 2.8s;
+}
+
+@keyframes spinBlades {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.blade-v {
+    position: absolute;
+    top: 0;
+    left: 38.5px;
+    width: 3px;
+    height: 80px;
+    background-color: #0e2026;
+}
+
+.blade-h {
+    position: absolute;
+    top: 38.5px;
+    left: 0;
+    width: 80px;
+    height: 3px;
+    background-color: #0e2026;
+}
+
+/* clothesline */
+.clothesline-rig {
+    position: absolute;
+    bottom: 102px;
+    left: 28%;
+    width: 78px;
+    height: 34px;
+}
+
+.pole-left,
+.pole-right {
+    position: absolute;
+    bottom: 0;
+    width: 3px;
+    height: 34px;
+    background-color: #0e2026;
+}
+
+.pole-left { left: 0; }
+.pole-right { right: 0; }
+
+.rope-line {
+    position: absolute;
+    top: 4px;
+    left: 2px;
+    width: 74px;
+    height: 8px;
+    border-bottom: 1.5px solid #0e2026;
+    border-radius: 50%;
+}
+
+.cloth-piece {
+    position: absolute;
+    top: 10px;
+    transform-origin: top center;
+    animation: gentleCloth 4s ease-in-out infinite;
+}
+
+.cloth-1 { left: 14px; width: 12px; height: 12px; background-color: #f8fafc; }
+.cloth-2 { left: 33px; width: 11px; height: 14px; background-color: #fde68a; animation-delay: 0.6s; }
+.cloth-3 { left: 51px; width: 10px; height: 11px; background-color: #f8fafc; animation-delay: 1.2s; }
+
+body.sky-windy .cloth-piece,
+body.sky-rain-heavy .cloth-piece {
+    animation: gustCloth 0.85s ease-in-out infinite;
+}
+
+@keyframes gentleCloth {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(6deg); }
+}
+
+@keyframes gustCloth {
+    0%, 100% { transform: rotate(-18deg) skewX(-8deg); }
+    50% { transform: rotate(28deg) skewX(12deg); }
+}
+
+/* person and sheep */
+.landscape-person {
+    position: absolute;
+    bottom: 98px;
+    left: 37%;
+    width: 14px;
+    height: 28px;
+}
+
+.person-head {
+    position: absolute;
+    top: 0;
+    left: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #0e2026;
+}
+
+.person-torso {
+    position: absolute;
+    bottom: 0;
+    left: 2px;
+    width: 10px;
+    height: 20px;
+    border-radius: 4px 4px 0 0;
+    background-color: #0e2026;
+}
+
+.landscape-sheep {
+    position: absolute;
+    bottom: 95px;
+    left: 41%;
+    width: 24px;
+    height: 14px;
+}
+
+.sheep-body {
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    width: 18px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: #0e2026;
+}
+
+.sheep-head {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #0e2026;
+}
+
+/* warm brown silhouette tint during sunny day */
+body.sky-sunny .tree-trunk,
+body.sky-sunny .tree-canopy-top,
+body.sky-sunny .tree-canopy-left,
+body.sky-sunny .tree-canopy-right,
+body.sky-sunny .cottage-roof,
+body.sky-sunny .cottage-body,
+body.sky-sunny .mill-cap,
+body.sky-sunny .mill-tower,
+body.sky-sunny .blade-v,
+body.sky-sunny .blade-h,
+body.sky-sunny .pole-left,
+body.sky-sunny .pole-right,
+body.sky-sunny .person-head,
+body.sky-sunny .person-torso,
+body.sky-sunny .sheep-body,
+body.sky-sunny .sheep-head {
+    background-color: #451a03;
+}
+
+body.sky-sunny .rope-line {
+    border-bottom-color: #451a03;
+}
+
+/* foreground content above background */
+.zen-header,
+.zen-content {
+    position: relative;
+    z-index: 2;
+}
+
+.zen-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+}
+
+/* top switcher pills */
+.scene-switcher,
+.unit-toggle {
+    background-color: rgba(12, 28, 34, 0.34);
+    border-radius: 999px;
+    padding: 3px;
+}
+
+.scene-btn,
+.unit-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.76rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.scene-btn:hover,
+.scene-btn.active,
+.unit-btn.active {
+    background-color: #ffffff;
+    color: #182b31;
+}
+
+.btn-zen-ghost {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 12px;
+}
+
+.btn-zen-ghost:hover {
+    background-color: #ffffff;
+    color: #182b31;
+}
+
+/* left open hero stage */
+.hero-open-stage {
+    color: #ffffff;
+}
+
+.location-pill {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 400;
+}
+
+.btn-pin-zen {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+}
+
+.btn-pin-zen:hover {
+    background-color: #ffffff;
+    color: #182b31;
+}
+
+.giant-temp {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 6.5rem;
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+}
+
+.ambient-hour-pill {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    color: #ffffff;
+    min-width: 72px;
+}
+
+/* right translucent drawer */
+.zen-drawer {
+    background-color: rgba(255, 255, 255, 0.88);
+    border-radius: 30px;
+    box-shadow: 0 20px 45px rgba(10, 22, 28, 0.22);
+}
+
+.zen-input-icon,
+.zen-input {
+    border: none;
+    background-color: #f1f5f6;
+}
+
+.zen-input:focus {
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(45, 106, 118, 0.18);
+}
+
+.btn-zen-primary {
+    background-color: #245763;
+    color: #ffffff;
+    border: none;
+    font-weight: 500;
+}
+
+.btn-zen-primary:hover {
+    background-color: #193e47;
+    color: #ffffff;
+}
+
+/* live search suggestions menu */
+.suggestions-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 6px;
+    background-color: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.16);
+    z-index: 50;
+    overflow: hidden;
+}
+
+.suggestion-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 10px 16px;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    border-bottom: 1px solid #f1f5f6;
+    cursor: pointer;
+}
+
+.suggestion-item:hover {
+    background-color: #eef6f7;
+}
+
+/* pinned city pills */
+.city-chip {
+    background-color: #eef5f6;
+    color: #245763;
+    border: none;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 4px 12px;
+}
+
+.city-chip:hover {
+    background-color: #245763;
+    color: #ffffff;
+}
+
+/* stats and notes tiles */
+.soft-stat,
+.soft-note {
+    background-color: #f4f8f9;
+    border-radius: 16px;
+}
+
+.border-bottom-soft {
+    border-bottom: 1px solid #ebf1f3;
+}
+
+/* mobile font scaling */
+@media (max-width: 768px) {
+    .giant-temp {
+        font-size: 4.8rem;
+    }
 }
